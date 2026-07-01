@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивная схема: Теория вероятностей</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --success: #2ec4b6;
+            --warning: #ff9f1c;
+            --bg: #f8f9fa;
+            --text: #2b2d42;
+            --card-bg: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* === BACKGROUND PROMO LAYER === */
+        .promo-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            opacity: 0.07;
+        }
+        .promo-text {
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-align: center;
+            color: var(--primary);
+            transform: rotate(-15deg);
+        }
+        .promo-links {
+            font-size: 1rem;
+            text-align: center;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        /* === MAIN LAYOUT === */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 { color: var(--secondary); margin-bottom: 10px; }
+        p.subtitle { color: #6c757d; font-size: 1.1rem; }
+
+        /* === SECTION STYLES === */
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 5px solid var(--accent);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* === CARD STYLES === */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .card-formula {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin: 15px 0;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .card-hint {
+            font-size: 0.85rem;
+            color: #adb5bd;
+            text-align: center;
+        }
+
+        /* === MODAL STYLES === */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6c757d;
+        }
+
+        .modal-content h3 { color: var(--primary); margin-bottom: 15px; }
+        .modal-formula {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-family: 'Times New Roman', serif;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .example-box, .comment-box {
+            margin-bottom: 15px;
+        }
+        .example-box strong, .comment-box strong {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--success);
+        }
+        .comment-box strong { color: var(--warning); }
+
+        /* === PROMO BADGE === */
+        .promo-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 500;
+            max-width: 250px;
+            border-left: 4px solid var(--primary);
+        }
+        .promo-badge h4 { margin-bottom: 5px; font-size: 0.9rem; }
+        .promo-badge a {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--primary);
+            text-decoration: none;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+        .promo-badge a:hover { text-decoration: underline; }
+
+    </style>
+</head>
+<body>
+
+    <!-- BACKGROUND PROMO -->
+    <div class="promo-bg">
+        <div class="promo-text">МЯГКАЯ МАТЕМАТИКА • ОГЭ • ЕГЭ • ОЛИМПИАДЫ</div>
+        <div class="promo-links">Подготовка к экзаменам с Марией Абрамовой</div>
+        <div class="promo-text">SMARTSKILLSMARIA • МАРИЯ АБРАМОВА</div>
+    </div>
+
+    <!-- PROMO BADGE -->
+    <div class="promo-badge">
+        <h4>🎓 Мягкая Математика</h4>
+        <p style="font-size: 0.8rem;">Подготовка к ОГЭ, ЕГЭ и Олимпиадам (1–4 класс)</p>
+        <a href="https://vk.com/smartskillsmaria" target="_blank">Группа ВКонтакте</a>
+        <a href="https://vk.com/im/convo/-229273902?entrypoint=community_page&tab=all" target="_blank">Написать Марии Абрамовой</a>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1> Случайные величины</h1>
+            <p class="subtitle">Интерактивная схема по материалам главы 2</p>
+        </header>
+
+        <!-- SECTION 1: RULE OF SIGMAS -->
+        <div class="section">
+            <div class="section-title">1. Правило сигм и Нормальное распределение</div>
+            <div class="grid">
+                <div class="card" onclick="openModal('rule3')">
+                    <div class="card-title">Правило трёх сигм</div>
+                    <div class="card-formula">P(|X - a| < 3σ) = 0.9973</div>
+                    <div class="card-hint">Нажмите для примера</div>
+                </div>
+                <div class="card" onclick="openModal('laplace')">
+                    <div class="card-title">Функция Лапласа</div>
+                    <div class="card-formula">Φ(x) = (1/√2π) ∫(0 to x) e^(-t²/2) dt</div>
+                    <div class="card-hint">Нажмите для примера</div>
+                </div>
+                <div class="card" onclick="openModal('normal_density')">
+                    <div class="card-title">Плотность нормального закона</div>
+                    <div class="card-formula">f(x) = [1/(σ√2π)] * e^(-(x-a)²/2σ²)</div>
+                    <div class="card-hint">Нажмите для примера</div>
+                </div>
+                <div class="card" onclick="openModal('normal_prob')">
+                    <div class="card-title">Вероятность попадания в интервал</div>
+                    <div class="card-formula">P(α < X < β) = Φ((β-a)/σ) - Φ((α-a)/σ)</div>
+                    <div class="card-hint">Нажмите для примера</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: CHARACTERISTICS -->
+        <div class="section">
+            <div class="section-title">2. Основные характеристики (Таблица 2.2)</div>
+            <div class="grid">
+                <div class="card" onclick="openModal('expectation')">
+                    <div class="card-title">Математическое ожидание</div>
+                    <div class="card-formula">M(X) = Σ xᵢ pᵢ  /  ∫ x f(x) dx</div>
+                    <div class="card-hint">Нажмите для примера</div>
+                </div>
+                <div class="card" onclick="openModal('variance')">
+                    <div class="card-title">Дисперсия</div>
+                    <div class="card-formula">D(X) = M(X²) - [M(X)]²</div>
+                    <div class="card-hint">Нажмите для примера</div>
+                </div>
+                <div class="card" onclick="openModal('sigma')">
+                    <div class="card-title">Среднеквадратическое отклонение</div>
+                    <div class="card-formula">σₓ = √D(X)</div>
+                    <div class="card-hint">Нажмите для примера</div>
+                </div>
+                <div class="card" onclick="openModal('skewness')">
+                    <div class="card-title">Коэффициент асимметрии</div>
+                    <div class="card-formula">Aₓ = μ₃ / σₓ³</div>
+                    <div class="card-hint">Нажмите для примера</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: DISTRIBUTIONS -->
+        <div class="section">
+            <div class="section-title">3. Законы распределения (Таблица 2.3)</div>
+            <div class="grid">
+                <div class="card" onclick="openModal('binomial')">
+                    <div class="card-title">Биномиальное распределение</div>
+                    <div class="card-formula">P(X=k) = Cₙᵏ pᵏ qⁿ⁻ᵏ</div>
+                    <div class="card-hint">M(X)=np, D(X)=npq</div>
+                </div>
+                <div class="card" onclick="openModal('poisson')">
+                    <div class="card-title">Распределение Пуассона</div>
+                    <div class="card-formula">P(X=k) = (λᵏ e⁻λ) / k!</div>
+                    <div class="card-hint">M(X)=λ, D(X)=λ</div>
+                </div>
+                <div class="card" onclick="openModal('geometric')">
+                    <div class="card-title">Геометрическое распределение</div>
+                    <div class="card-formula">P(X=k) = q⁻¹ p</div>
+                    <div class="card-hint">M(X)=1/p, D(X)=q/p²</div>
+                </div>
+                <div class="card" onclick="openModal('uniform')">
+                    <div class="card-title">Равномерное распределение</div>
+                    <div class="card-formula">f(x) = 1/(b-a), x ∈ [a,b]</div>
+                    <div class="card-hint">M(X)=(a+b)/2</div>
+                </div>
+                <div class="card" onclick="openModal('exponential')">
+                    <div class="card-title">Показательное (Экспоненциальное)</div>
+                    <div class="card-formula">f(x) = λe⁻λˣ (x≥0)</div>
+                    <div class="card-hint">M(X)=1/λ, D(X)=1/λ²</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div id="modalContent">
+                <!-- Content will be injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data for Modals
+        const data = {
+            rule3: {
+                title: "Правило трёх сигм",
+                formula: "P(|X - a| < 3σ) = 0.9973",
+                example: "Рост студентов распределен нормально с параметрами a=170см, σ=5см. Найти вероятность, что случайно выбранный студент имеет рост от 155 до 185 см.",
+                comment: "155 = 170 - 3*5 и 185 = 170 + 3*5. Это в точности интервал (a-3σ; a+3σ). Ответ: 0.9973. Это означает, что 99.7% значений лежат в этом интервале."
+            },
+            laplace: {
+                title: "Функция Лапласа",
+                formula: "Φ(x) = (1/√2π) ∫(0 to x) e^(-t²/2) dt",
+                example: "Найти Φ(1). По таблицам: Φ(1) ≈ 0.3413.",
+                comment: "Функция Лапласа нечетная: Φ(-x) = -Φ(x). Она используется для вычисления вероятностей попадания в интервал для нормального распределения. В таблице 2.2 формула: P(α < X < β) = Φ((β-a)/σ) - Φ((α-a)/σ)."
+            },
+            normal_density: {
+                title: "Плотность нормального закона",
+                formula: "f(x) = [1/(σ√2π)] * e^(-(x-a)²/2σ²)",
+                example: "Дано X~N(0, 1). Найти f(0).",
+                comment: "f(0) = [1/(1√2π)] * e^0 = 1/√2π ≈ 0.3989. Это максимальное значение плотности (вершина колокола)."
+            },
+            normal_prob: {
+                title: "Вероятность попадания в интервал",
+                formula: "P(α < X < β) = Φ((β-a)/σ) - Φ((α-a)/σ)",
+                example: "X~N(10, 2). Найти P(8 < X < 12).",
+                comment: "a=10, σ=2. Верхняя граница: (12-10)/2 = 1. Нижняя граница: (8-10)/2 = -1. P = Φ(1) - Φ(-1) = Φ(1) - (-Φ(1)) = 2Φ(1). По таблицам: 2 * 0.3413 = 0.6826."
+            },
+            expectation: {
+                title: "Математическое ожидание",
+                formula: "M(X) = Σ xᵢ p  /  ∫ x f(x) dx",
+                example: "X имеет ряд: 1 (p=0.2), 5 (p=0.8). Найти M(X).",
+                comment: "M(X) = 1*0.2 + 5*0.8 = 0.2 + 4.0 = 4.2. Математическое ожидание — это среднее значение, вокруг которого группируются результаты."
+            },
+            variance: {
+                title: "Дисперсия",
+                formula: "D(X) = M(X²) - [M(X)]²",
+                example: "Для X из предыдущего примера найти D(X).",
+                comment: "M(X²) = 1²*0.2 + 5²*0.8 = 0.2 + 25*0.8 = 0.2 + 20 = 20.2. D(X) = 20.2 - (4.2)² = 20.2 - 17.64 = 2.56. Дисперсия показывает меру разброса."
+            },
+            sigma: {
+                title: "Среднеквадратическое отклонение",
+                formula: "σₓ = √D(X)",
+                example: "Найти σ для примера с дисперсией 2.56.",
+                comment: "σₓ = √2.56 = 1.6. СКО измеряет разброс в тех же единицах, что и сама случайная величина."
+            },
+            skewness: {
+                title: "Коэффициент асимметрии",
+                formula: "Aₓ = μ₃ / σₓ³",
+                example: "Если μ₃ > 0, то распределение имеет правостороннюю асимметрию.",
+                comment: "Характеризует скошенность распределения. Для нормального распределения Aₓ = 0."
+            },
+            binomial: {
+                title: "Биномиальное распределение",
+                formula: "P(X=k) = Cₙᵏ p qⁿ⁻ᵏ",
+                example: "Монету бросают 3 раза. Какова вероятность 2 орлов? (n=3, k=2, p=0.5).",
+                comment: "P = C(3,2) * (0.5)^2 * (0.5)^1 = 3 * 0.25 * 0.5 = 0.375. Характеристика: M(X)=np=1.5, D(X)=npq=0.75."
+            },
+            poisson: {
+                title: "Распределение Пуассона",
+                formula: "P(X=k) = (λᵏ e⁻λ) / k!",
+                example: "В среднем поступает 3 звонка в минуту. Какова вероятность 2 звонков за минуту? (λ=3, k=2).",
+                comment: "P = (3² * e⁻³) / 2! = (9 * 0.0498) / 2 ≈ 0.224. Характеристика: M(X)=λ, D(X)=λ."
+            },
+            geometric: {
+                title: "Геометрическое распределение",
+                formula: "P(X=k) = q⁻¹ p",
+                example: "Вероятность брака 0.1. Какова вероятность, что первый брак будет найден при 3-й проверке?",
+                comment: "p=0.1 (брак), q=0.9 (нет брака). k=3. P = (0.9)^(3-1) * 0.1 = 0.81 * 0.1 = 0.081."
+            },
+            uniform: {
+                title: "Равномерное распределение",
+                formula: "f(x) = 1/(b-a), x ∈ [a,b]",
+                example: "Поезд ходит с интервалом 10 минут. Какова плотность вероятности ожидания?",
+                comment: "a=0, b=10. f(x) = 1/10 = 0.1 на интервале [0, 10]. M(X)=5 мин."
+            },
+            exponential: {
+                title: "Показательное распределение",
+                formula: "f(x) = λe⁻λˣ (x≥0)",
+                example: "Среднее время наработки на отказ 100 часов (M(X)=1/λ=100 => λ=0.01). Найти f(0).",
+                comment: "f(0) = 0.01 * e^0 = 0.01. Вероятность отказа в начальный момент времени."
+            }
+        };
+
+        function openModal(id) {
+            const info = data[id];
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <h3>${info.title}</h3>
+                <div class="modal-formula">${info.formula}</div>
+                <div class="example-box">
+                    <strong> Типичный пример:</strong>
+                    ${info.example}
+                </div>
+                <div class="comment-box">
+                    <strong>💬 Комментарий:</strong>
+                    ${info.comment}
+                </div>
+            `;
+            document.getElementById('modalOverlay').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+
+        // Close on outside click
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
+
